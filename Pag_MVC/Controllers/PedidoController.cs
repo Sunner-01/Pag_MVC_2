@@ -10,22 +10,23 @@ using Pag_MVC.Models;
 
 namespace Pag_MVC.Controllers
 {
-    public class ClienteModelsController : Controller
+    public class PedidoController : Controller
     {
         private readonly ArtesaniasDBContext _context;
 
-        public ClienteModelsController(ArtesaniasDBContext context)
+        public PedidoController(ArtesaniasDBContext context)
         {
             _context = context;
         }
 
-        // GET: ClienteModels
+        // GET: Pedido
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Clientes.ToListAsync());
+            var artesaniasDBContext = _context.Pedidos.Include(p => p.Cliente);
+            return View(await artesaniasDBContext.ToListAsync());
         }
 
-        // GET: ClienteModels/Details/5
+        // GET: Pedido/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -33,39 +34,42 @@ namespace Pag_MVC.Controllers
                 return NotFound();
             }
 
-            var clienteModel = await _context.Clientes
+            var pedidoModel = await _context.Pedidos
+                .Include(p => p.Cliente)
                 .FirstOrDefaultAsync(m => m.Id == id);
-            if (clienteModel == null)
+            if (pedidoModel == null)
             {
                 return NotFound();
             }
 
-            return View(clienteModel);
+            return View(pedidoModel);
         }
 
-        // GET: ClienteModels/Create
+        // GET: Pedido/Create
         public IActionResult Create()
         {
+            ViewData["IdCliente"] = new SelectList(_context.Clientes, "Id", "Direccion");
             return View();
         }
 
-        // POST: ClienteModels/Create
+        // POST: Pedido/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Nombre,Email,Direccion")] ClienteModel clienteModel)
+        public async Task<IActionResult> Create([Bind("Id,FechaPedido,IdCliente,Direccion,MontoTotal")] PedidoModel pedidoModel)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(clienteModel);
+                _context.Add(pedidoModel);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            return View(clienteModel);
+            ViewData["IdCliente"] = new SelectList(_context.Clientes, "Id", "Direccion", pedidoModel.IdCliente);
+            return View(pedidoModel);
         }
 
-        // GET: ClienteModels/Edit/5
+        // GET: Pedido/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -73,22 +77,23 @@ namespace Pag_MVC.Controllers
                 return NotFound();
             }
 
-            var clienteModel = await _context.Clientes.FindAsync(id);
-            if (clienteModel == null)
+            var pedidoModel = await _context.Pedidos.FindAsync(id);
+            if (pedidoModel == null)
             {
                 return NotFound();
             }
-            return View(clienteModel);
+            ViewData["IdCliente"] = new SelectList(_context.Clientes, "Id", "Direccion", pedidoModel.IdCliente);
+            return View(pedidoModel);
         }
 
-        // POST: ClienteModels/Edit/5
+        // POST: Pedido/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Email,Direccion")] ClienteModel clienteModel)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,FechaPedido,IdCliente,Direccion,MontoTotal")] PedidoModel pedidoModel)
         {
-            if (id != clienteModel.Id)
+            if (id != pedidoModel.Id)
             {
                 return NotFound();
             }
@@ -97,12 +102,12 @@ namespace Pag_MVC.Controllers
             {
                 try
                 {
-                    _context.Update(clienteModel);
+                    _context.Update(pedidoModel);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ClienteModelExists(clienteModel.Id))
+                    if (!PedidoModelExists(pedidoModel.Id))
                     {
                         return NotFound();
                     }
@@ -113,10 +118,11 @@ namespace Pag_MVC.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            return View(clienteModel);
+            ViewData["IdCliente"] = new SelectList(_context.Clientes, "Id", "Direccion", pedidoModel.IdCliente);
+            return View(pedidoModel);
         }
 
-        // GET: ClienteModels/Delete/5
+        // GET: Pedido/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -124,34 +130,35 @@ namespace Pag_MVC.Controllers
                 return NotFound();
             }
 
-            var clienteModel = await _context.Clientes
+            var pedidoModel = await _context.Pedidos
+                .Include(p => p.Cliente)
                 .FirstOrDefaultAsync(m => m.Id == id);
-            if (clienteModel == null)
+            if (pedidoModel == null)
             {
                 return NotFound();
             }
 
-            return View(clienteModel);
+            return View(pedidoModel);
         }
 
-        // POST: ClienteModels/Delete/5
+        // POST: Pedido/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var clienteModel = await _context.Clientes.FindAsync(id);
-            if (clienteModel != null)
+            var pedidoModel = await _context.Pedidos.FindAsync(id);
+            if (pedidoModel != null)
             {
-                _context.Clientes.Remove(clienteModel);
+                _context.Pedidos.Remove(pedidoModel);
             }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ClienteModelExists(int id)
+        private bool PedidoModelExists(int id)
         {
-            return _context.Clientes.Any(e => e.Id == id);
+            return _context.Pedidos.Any(e => e.Id == id);
         }
     }
 }

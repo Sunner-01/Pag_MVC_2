@@ -10,23 +10,23 @@ using Pag_MVC.Models;
 
 namespace Pag_MVC.Controllers
 {
-    public class DetallePedidoModelsController : Controller
+    public class DetallePedidoController : Controller
     {
         private readonly ArtesaniasDBContext _context;
 
-        public DetallePedidoModelsController(ArtesaniasDBContext context)
+        public DetallePedidoController(ArtesaniasDBContext context)
         {
             _context = context;
         }
 
-        // GET: DetallePedidoModels
+        // GET: DetallePedido
         public async Task<IActionResult> Index()
         {
             var artesaniasDBContext = _context.DetallePedidos.Include(d => d.Pedido).Include(d => d.Producto);
             return View(await artesaniasDBContext.ToListAsync());
         }
 
-        // GET: DetallePedidoModels/Details/5
+        // GET: DetallePedido/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -46,15 +46,15 @@ namespace Pag_MVC.Controllers
             return View(detallePedidoModel);
         }
 
-        // GET: DetallePedidoModels/Create
+        // GET: DetallePedido/Create
         public IActionResult Create()
         {
-            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Id");
-            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Id");
+            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Direccion");
+            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Nombre");
             return View();
         }
 
-        // POST: DetallePedidoModels/Create
+        // POST: DetallePedido/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
@@ -67,12 +67,12 @@ namespace Pag_MVC.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Id", detallePedidoModel.IdPedido);
-            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Id", detallePedidoModel.IdProducto);
+            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Direccion", detallePedidoModel.IdPedido);
+            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Nombre", detallePedidoModel.IdProducto);
             return View(detallePedidoModel);
         }
 
-        // GET: DetallePedidoModels/Edit/5
+        // GET: DetallePedido/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -85,12 +85,12 @@ namespace Pag_MVC.Controllers
             {
                 return NotFound();
             }
-            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Id", detallePedidoModel.IdPedido);
-            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Id", detallePedidoModel.IdProducto);
+            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Direccion", detallePedidoModel.IdPedido);
+            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Nombre", detallePedidoModel.IdProducto);
             return View(detallePedidoModel);
         }
 
-        // POST: DetallePedidoModels/Edit/5
+        // POST: DetallePedido/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
@@ -122,12 +122,12 @@ namespace Pag_MVC.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Id", detallePedidoModel.IdPedido);
-            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Id", detallePedidoModel.IdProducto);
+            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "Id", "Direccion", detallePedidoModel.IdPedido);
+            ViewData["IdProducto"] = new SelectList(_context.Productos, "Id", "Nombre", detallePedidoModel.IdProducto);
             return View(detallePedidoModel);
         }
 
-        // GET: DetallePedidoModels/Delete/5
+        // GET: DetallePedido/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -147,7 +147,7 @@ namespace Pag_MVC.Controllers
             return View(detallePedidoModel);
         }
 
-        // POST: DetallePedidoModels/Delete/5
+        // POST: DetallePedido/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
